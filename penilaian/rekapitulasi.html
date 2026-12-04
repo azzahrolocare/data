@@ -2,8 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rekap Nilai Kelas 7 - 12</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta id="statusBarTheme" name="theme-color" content="#f4f7f5">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Rekap Nilai Akademik SMP & SMK Az-Zahro</title>
   <style>
     :root {
       --primary: #0F5132;
@@ -15,60 +18,232 @@
     }
 
     * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
-    .wrap { max-width: 1280px; margin: 0 auto; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      min-height: 100vh;
+    }
+    body.lock-scroll {
+      overflow: hidden;
+      height: 100vh;
+    }
 
+    .wrap { max-width: 1320px; margin: 0 auto; }
+
+    /* ================= OVERLAY ROTASI 3D & FULLSCREEN ================= */
+    @keyframes rotate3DDevice {
+      0%, 20%, 90%, 100% { transform: rotate(0deg) rotateY(0deg); }
+      40%, 70% {
+        transform: rotate(-90deg) rotateY(15deg);
+        box-shadow: 15px -15px 30px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    @keyframes pulseIcon {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.08); }
+    }
+
+    .rotate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      color: #ffffff;
+      transition: opacity 0.35s ease;
+    }
+    .rotate-overlay.hidden { display: none !important; }
+
+    .phone-container {
+      perspective: 600px;
+      width: 128px;
+      height: 176px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .animate-phone-3d {
+      animation: rotate3DDevice 3.5s infinite ease-in-out;
+      transform-style: preserve-3d;
+      width: 80px;
+      height: 144px;
+      border: 3px solid #94a3b8;
+      background: #1e293b;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+    .phone-speaker {
+      width: 32px;
+      height: 4px;
+      background: #64748b;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+    .phone-screen {
+      width: 100%;
+      flex: 1;
+      margin: 6px 0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(15, 81, 50, 0.45), rgba(12, 164, 88, 0.35));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 5px;
+      gap: 5px;
+    }
+    .screen-bar-top { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.25); border-radius: 3px; }
+    .screen-table-mock {
+      width: 100%;
+      height: 36px;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 3px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 4px;
+    }
+    .screen-line-1 { width: 66%; height: 4px; background: rgba(212, 175, 55, 0.65); border-radius: 2px; }
+    .screen-line-2 { width: 100%; height: 4px; background: rgba(255, 255, 255, 0.25); border-radius: 2px; }
+    .screen-line-3 { width: 50%; height: 4px; background: rgba(255, 255, 255, 0.25); border-radius: 2px; }
+    .phone-home {
+      width: 24px;
+      height: 4px;
+      background: #64748b;
+      border-radius: 999px;
+      margin-bottom: 2px;
+    }
+
+    .rotate-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      margin: 0 0 10px 0;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #34d399, #fde047);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .rotate-desc {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      max-width: 340px;
+      margin: 0 0 26px 0;
+      line-height: 1.55;
+      font-weight: 500;
+    }
+    .btn-fullscreen-hero {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      border: 1px solid rgba(212, 175, 55, 0.6);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 13px 22px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(12, 164, 88, 0.28);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    .btn-fullscreen-hero:hover { filter: brightness(1.08); }
+    .btn-fullscreen-hero:active { transform: scale(0.96); }
+    .btn-fullscreen-hero svg { width: 16px; height: 16px; animation: pulseIcon 1.8s infinite; }
+
+    /* ================= BAR ATAS & KONTROL ================= */
     .topbar {
       background: white;
       border-left: 5px solid var(--primary);
       border-bottom: 2px solid var(--accent);
       border-radius: 10px;
-      padding: 14px 18px;
+      padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
-    .title { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin: 0; }
-    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .title { font-size: 1.08rem; font-weight: 700; color: var(--primary); margin: 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     select, .search {
-      padding: 8px 12px;
+      padding: 7px 11px;
       border: 1px solid var(--border);
       border-radius: 8px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       background: #fff;
     }
+    .btn-fs-mini {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    .btn-fs-mini:hover { background: var(--primary-light); }
+    .btn-fs-mini svg { width: 15px; height: 15px; }
 
+    /* ================= INFO GURU, MAPEL & KD ================= */
     .box {
       background: white;
       border-radius: 10px;
-      padding: 14px 18px;
-      margin-bottom: 14px;
+      padding: 12px 16px;
+      margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
     .meta-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
     .chip {
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
       color: var(--primary);
-      padding: 5px 10px;
+      padding: 4px 10px;
       border-radius: 7px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
     }
     .kd-list {
-      font-size: 0.86rem;
+      font-size: 0.82rem;
       color: #374151;
-      line-height: 1.5;
+      line-height: 1.45;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
     }
-    .kd-item { margin-top: 3px; }
+    .kd-item { margin: 0; }
 
     .rekap-bar {
       display: flex;
@@ -76,287 +251,469 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      margin-bottom: 10px;
-      font-size: 0.88rem;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
       color: #374151;
       font-weight: 600;
     }
 
-    .table-wrap { overflow-x: auto; max-height: 65vh; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { border: 1px solid var(--border); padding: 6px 9px; white-space: nowrap; }
+    /* ================= TABEL NILAI & STICKY COLUMNS ================= */
+    .table-wrap {
+      overflow-x: auto;
+      max-height: 68vh;
+      cursor: grab;
+      user-select: none;
+      border-radius: 6px;
+    }
+    .table-wrap:active { cursor: grabbing; }
+    .table-wrap::-webkit-scrollbar { height: 7px; width: 7px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.82rem; }
+    th, td {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 9px;
+      white-space: nowrap;
+    }
+    th:first-child, td:first-child { border-left: 1px solid var(--border); }
+    thead tr:first-child th { border-top: 1px solid var(--border); }
 
     .nilai-table thead th {
       background: var(--primary);
       color: #fff;
       position: sticky;
       top: 0;
-      z-index: 2;
+      z-index: 20;
       text-align: center;
       vertical-align: middle;
     }
     .nilai-table thead tr:nth-child(2) th {
-      top: 31px;
+      top: 30px;
       background: #146c43;
+      z-index: 20;
     }
+
+    /* Sticky kolom No Urut & Nama Siswa saat digeser horizontal */
+    .sticky-col-0 {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+      min-width: 44px;
+      max-width: 44px;
+    }
+    .sticky-col-1 {
+      position: sticky;
+      left: 44px;
+      z-index: 15;
+      box-shadow: 2px 0 5px -2px rgba(0, 0, 0, 0.15);
+    }
+    .nilai-table thead th.sticky-col-0,
+    .nilai-table thead th.sticky-col-1 {
+      z-index: 30;
+      background: #0b3d26;
+    }
+    .nilai-table tbody tr:nth-child(odd) td.sticky-col-0,
+    .nilai-table tbody tr:nth-child(odd) td.sticky-col-1 {
+      background: #ffffff;
+    }
+    .nilai-table tbody tr:nth-child(even) td.sticky-col-0,
+    .nilai-table tbody tr:nth-child(even) td.sticky-col-1 {
+      background: #f8fafc;
+    }
+    .nilai-table tbody tr:hover td.sticky-col-0,
+    .nilai-table tbody tr:hover td.sticky-col-1 {
+      background: #ecfdf5;
+    }
+
     .nilai-table tbody td { text-align: center; }
-    .nilai-table tbody td.nama { text-align: left; font-weight: 500; }
+    .nilai-table tbody td.nama { text-align: left; font-weight: 600; color: #1e293b; }
     .nilai-table tbody tr:nth-child(even) { background: #f8fafc; }
     .nilai-table tbody tr:hover { background: #ecfdf5; }
 
     .status { text-align: center; padding: 28px; color: #6b7280; font-weight: 600; }
-    .hidden { display: none; }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body>
-<div class="wrap">
-  <div class="topbar">
-    <h1 class="title">Rekap Nilai Akademik</h1>
-    <div class="filters">
-      <select id="kelas" onchange="gantiKelas()">
-        <option value="7">Kelas 7</option>
-        <option value="8">Kelas 8</option>
-        <option value="9">Kelas 9</option>
-        <option value="10">Kelas 10</option>
-        <option value="11">Kelas 11</option>
-        <option value="12">Kelas 12</option>
-      </select>
+<body id="mainBody">
 
-      <select id="mapel" onchange="muatData()">
-        <option value="">Memuat sheet...</option>
-      </select>
+  <!-- OVERLAY MODE LANSKAP & FULLSCREEN -->
+  <div id="rotateOverlay" class="rotate-overlay hidden">
+    <div class="phone-container">
+      <div class="animate-phone-3d">
+        <div class="phone-speaker"></div>
+        <div class="phone-screen">
+          <div class="screen-bar-top"></div>
+          <div class="screen-table-mock">
+            <div class="screen-line-1"></div>
+            <div class="screen-line-2"></div>
+            <div class="screen-line-3"></div>
+          </div>
+        </div>
+        <div class="phone-home"></div>
+      </div>
+    </div>
 
-      <input type="text" id="cari" class="search" placeholder="Cari siswa..." oninput="filterSiswa()">
+    <h2 class="rotate-title">Mode Lanskap Diperlukan</h2>
+    <p class="rotate-desc">
+      Agar tabel rekap nilai dan kolom KD dapat ditampilkan dengan rapi dan sempurna, silakan miringkan posisi HP anda.
+    </p>
+
+    <button type="button" onclick="requestFullScreenAndRotate()" class="btn-fullscreen-hero">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75v4.5m0-4.5h-4.5m4.5 0L15 9m5.25 11.25v-4.5m0 4.5h-4.5m4.5 0L15 15" />
+      </svg>
+      Buka Layar Penuh
+    </button>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <h1 class="title">Rekap Nilai Akademik</h1>
+      <div class="filters">
+        <select id="kelas" onchange="gantiKelas()">
+          <option value="7">Kelas 7</option>
+          <option value="8">Kelas 8</option>
+          <option value="9">Kelas 9</option>
+          <option value="10">Kelas 10</option>
+          <option value="11">Kelas 11</option>
+          <option value="12">Kelas 12</option>
+        </select>
+
+        <select id="mapel" onchange="muatData()">
+          <option value="">Memuat sheet...</option>
+        </select>
+
+        <input type="text" id="cari" class="search" placeholder="Cari siswa..." oninput="filterSiswa()">
+
+        <button type="button" id="btnFullscreen" onclick="toggleFullScreen()" class="btn-fs-mini" title="Mode Layar Penuh">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75v4.5m0-4.5h-4.5m4.5 0L15 9m5.25 11.25v-4.5m0 4.5h-4.5m4.5 0L15 15" />
+          </svg>
+          <span id="txtFullscreen">Layar Penuh</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="status" class="box status">Memuat data...</div>
+
+    <div id="konten" class="hidden">
+      <div class="box">
+        <div id="metaChips" class="meta-chips"></div>
+        <div id="kdList" class="kd-list"></div>
+      </div>
+
+      <div class="box">
+        <div class="rekap-bar">
+          <span id="jumlahSiswa">Jumlah siswa: 0</span>
+          <span style="font-size: 0.78rem; color: #6b7280;">Geser tabel ke samping untuk melihat semua nilai</span>
+        </div>
+        <div id="containerTabel" class="table-wrap">
+          <table id="tabelNilai" class="nilai-table"></table>
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="status" class="box status">Memuat data...</div>
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzYjrgM9u2Ysi-OEHu6xOY0o4zcvmjHTWwUqUUvjOaJFJKk2FWi9cs9ZCx1aLpcSGA8/exec";
 
-  <div id="konten" class="hidden">
-    <div class="box">
-      <div id="metaChips" class="meta-chips"></div>
-      <div id="kdList" class="kd-list"></div>
-    </div>
+    /* ================= DETEKSI ORIENTASI & FULLSCREEN ================= */
+    function checkOrientation() {
+      const overlay = document.getElementById("rotateOverlay");
+      const statusBar = document.getElementById("statusBarTheme");
+      const body = document.getElementById("mainBody");
 
-    <div class="box">
-      <div class="rekap-bar">
-        <span id="jumlahSiswa">Jumlah siswa: 0</span>
-      </div>
-      <div class="table-wrap">
-        <table id="tabelNilai" class="nilai-table"></table>
-      </div>
-    </div>
-  </div>
-</div>
-
-<script>
-  const API_URL = "https://script.google.com/macros/s/AKfycbzYjrgM9u2Ysi-OEHu6xOY0o4zcvmjHTWwUqUUvjOaJFJKk2FWi9cs9ZCx1aLpcSGA8/exec";
-
-  function gantiKelas() {
-    // Kosongkan pilihan mapel saat ganti kelas agar otomatis mengambil sheet pertama dari file kelas baru
-    document.getElementById("mapel").value = "";
-    muatData();
-  }
-
-  function perbaruiDropdownSheet(sheets, mapelAktif) {
-    const selectMapel = document.getElementById("mapel");
-    if (!Array.isArray(sheets) || sheets.length === 0) return;
-
-    selectMapel.innerHTML = "";
-    sheets.forEach(namaSheet => {
-      const opt = document.createElement("option");
-      opt.value = namaSheet;
-      opt.textContent = namaSheet;
-      if (namaSheet === mapelAktif) {
-        opt.selected = true;
+      if (window.innerHeight > window.innerWidth && window.innerWidth < 768) {
+        overlay.classList.remove("hidden");
+        body.classList.add("lock-scroll");
+        if (statusBar) statusBar.setAttribute("content", "#0f172a");
+      } else {
+        overlay.classList.add("hidden");
+        body.classList.remove("lock-scroll");
+        if (statusBar) statusBar.setAttribute("content", "#f4f7f5");
       }
-      selectMapel.appendChild(opt);
+    }
+
+    function requestFullScreenAndRotate() {
+      const docElm = document.documentElement;
+
+      if (docElm.requestFullscreen) {
+        docElm.requestFullscreen({ navigationUI: "hide" }).catch(() => {});
+      } else if (docElm.webkitRequestFullScreen) {
+        docElm.webkitRequestFullScreen();
+      } else if (docElm.mozRequestFullScreen) {
+        docElm.mozRequestFullScreen();
+      } else if (docElm.msRequestFullscreen) {
+        docElm.msRequestFullscreen();
+      }
+
+      if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
+        window.screen.orientation.lock("landscape").catch((err) => {
+          console.log("Kunci rotasi sistem:", err);
+        });
+      }
+    }
+
+    function toggleFullScreen() {
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      if (!isFs) {
+        requestFullScreenAndRotate();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      }
+    }
+
+    function updateFullscreenButtonLabel() {
+      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
+      const label = document.getElementById("txtFullscreen");
+      if (label) label.textContent = isFs ? "Keluar Layar Penuh" : "Layar Penuh";
+    }
+
+    window.addEventListener("resize", checkOrientation);
+    window.addEventListener("orientationchange", checkOrientation);
+    document.addEventListener("fullscreenchange", updateFullscreenButtonLabel);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenButtonLabel);
+
+    /* ================= DRAG TO SCROLL HORIZONTAL TABEL ================= */
+    const containerTabel = document.getElementById("containerTabel");
+    let isDown = false;
+    let startX = 0;
+    let scrollLeft = 0;
+
+    containerTabel.addEventListener("mousedown", (e) => {
+      isDown = true;
+      startX = e.pageX - containerTabel.offsetLeft;
+      scrollLeft = containerTabel.scrollLeft;
     });
-  }
+    containerTabel.addEventListener("mouseleave", () => { isDown = false; });
+    containerTabel.addEventListener("mouseup", () => { isDown = false; });
+    containerTabel.addEventListener("mousemove", (e) => {
+      if (!isDown) return;
+      e.preventDefault();
+      const x = e.pageX - containerTabel.offsetLeft;
+      const walk = (x - startX) * 1.5;
+      containerTabel.scrollLeft = scrollLeft - walk;
+    });
 
-  async function muatData() {
-    const kelas = document.getElementById("kelas").value;
-    const mapelDipilih = document.getElementById("mapel").value;
-    const statusEl = document.getElementById("status");
-    const kontenEl = document.getElementById("konten");
+    /* ================= LOGIKA DATA SPREADSHEET ================= */
+    function gantiKelas() {
+      document.getElementById("mapel").value = "";
+      muatData();
+    }
 
-    document.getElementById("cari").value = "";
-    statusEl.textContent = `Memuat Kelas ${kelas}${mapelDipilih ? " - " + mapelDipilih : ""}...`;
-    statusEl.classList.remove("hidden");
-    kontenEl.classList.add("hidden");
+    function perbaruiDropdownSheet(sheets, mapelAktif) {
+      const selectMapel = document.getElementById("mapel");
+      if (!Array.isArray(sheets) || sheets.length === 0) return;
 
-    try {
-      const params = new URLSearchParams({ kelas });
-      if (mapelDipilih) params.set("mapel", mapelDipilih);
+      selectMapel.innerHTML = "";
+      sheets.forEach(namaSheet => {
+        const opt = document.createElement("option");
+        opt.value = namaSheet;
+        opt.textContent = namaSheet;
+        if (namaSheet === mapelAktif) opt.selected = true;
+        selectMapel.appendChild(opt);
+      });
+    }
 
-      const res = await fetch(`${API_URL}?${params.toString()}`);
-      const data = await res.json();
+    async function muatData() {
+      const kelas = document.getElementById("kelas").value;
+      const mapelDipilih = document.getElementById("mapel").value;
+      const statusEl = document.getElementById("status");
+      const kontenEl = document.getElementById("konten");
 
-      if (data.status !== "success") {
-        statusEl.textContent = "Gagal: " + data.message;
+      document.getElementById("cari").value = "";
+      statusEl.textContent = `Memuat Kelas ${kelas}${mapelDipilih ? " - " + mapelDipilih : ""}...`;
+      statusEl.classList.remove("hidden");
+      kontenEl.classList.add("hidden");
+
+      try {
+        const params = new URLSearchParams({ kelas });
+        if (mapelDipilih) params.set("mapel", mapelDipilih);
+
+        const res = await fetch(`${API_URL}?${params.toString()}`);
+        const data = await res.json();
+
+        if (data.status !== "success") {
+          statusEl.textContent = "Gagal: " + data.message;
+          return;
+        }
+
+        perbaruiDropdownSheet(data.sheets, data.mapel);
+        renderInfoSimpel(data.info);
+        renderNilai(data.nilai);
+
+        statusEl.classList.add("hidden");
+        kontenEl.classList.remove("hidden");
+      } catch (err) {
+        statusEl.textContent = "Kesalahan koneksi: " + err.message;
+      }
+    }
+
+    function renderInfoSimpel(rows) {
+      const chipsEl = document.getElementById("metaChips");
+      const kdEl = document.getElementById("kdList");
+      chipsEl.innerHTML = "";
+      kdEl.innerHTML = "";
+      if (!rows) return;
+
+      const kds = [];
+      rows.forEach(r => {
+        const label = String(r[0] || "").trim();
+        const isi = String(r[2] || "").trim();
+        if (!label && !isi) return;
+        if (label.toLowerCase().includes("ringkasan")) return;
+
+        if (label.toUpperCase().startsWith("KD")) {
+          if (isi) kds.push(`<div class="kd-item"><strong>${label}:</strong> ${isi}</div>`);
+        } else if (isi) {
+          chipsEl.innerHTML += `<span class="chip"><strong>${label}:</strong> ${isi}</span>`;
+        }
+      });
+
+      kdEl.innerHTML = kds.length ? kds.join("") : "<em>Tidak ada KD yang diisi.</em>";
+    }
+
+    function punyaNamaSiswa(row) {
+      if (!Array.isArray(row)) return false;
+      for (let c = 0; c < Math.min(row.length, 5); c++) {
+        const val = String(row[c] || "").trim();
+        if (val !== "" && !/^\d+$/.test(val)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function renderNilai(rows) {
+      const table = document.getElementById("tabelNilai");
+      const jumlahEl = document.getElementById("jumlahSiswa");
+      table.innerHTML = "";
+      if (!rows || rows.length < 3) {
+        jumlahEl.textContent = "Jumlah siswa: 0";
         return;
       }
 
-      perbaruiDropdownSheet(data.sheets, data.mapel);
-      renderInfoSimpel(data.info);
-      renderNilai(data.nilai);
+      const r14 = rows[0];
+      const r15 = rows[1];
+      const studentRows = rows.slice(2).filter(punyaNamaSiswa);
 
-      statusEl.classList.add("hidden");
-      kontenEl.classList.remove("hidden");
-    } catch (err) {
-      statusEl.textContent = "Kesalahan koneksi: " + err.message;
-    }
-  }
-
-  function renderInfoSimpel(rows) {
-    const chipsEl = document.getElementById("metaChips");
-    const kdEl = document.getElementById("kdList");
-    chipsEl.innerHTML = "";
-    kdEl.innerHTML = "";
-    if (!rows) return;
-
-    const kds = [];
-    rows.forEach(r => {
-      const label = String(r[0] || "").trim();
-      const isi = String(r[2] || "").trim();
-      if (!label && !isi) return;
-      if (label.toLowerCase().includes("ringkasan")) return;
-
-      if (label.toUpperCase().startsWith("KD")) {
-        if (isi) kds.push(`<div class="kd-item"><strong>${label}:</strong> ${isi}</div>`);
-      } else if (isi) {
-        chipsEl.innerHTML += `<span class="chip"><strong>${label}:</strong> ${isi}</span>`;
+      const activeCols = [];
+      for (let c = 0; c < r14.length; c++) {
+        const adaHeader = String(r14[c] || "").trim() !== "" || String(r15[c] || "").trim() !== "";
+        const adaIsi = studentRows.some(r => String(r[c] || "").trim() !== "");
+        if (adaHeader || adaIsi) activeCols.push(c);
       }
-    });
 
-    kdEl.innerHTML = kds.length ? kds.join("") : "<em>Tidak ada KD yang diisi.</em>";
-  }
+      const thead = document.createElement("thead");
+      const trTop = document.createElement("tr");
+      const trSub = document.createElement("tr");
 
-  function punyaNamaSiswa(row) {
-    if (!Array.isArray(row)) return false;
-    for (let c = 0; c < Math.min(row.length, 5); c++) {
-      const val = String(row[c] || "").trim();
-      if (val !== "" && !/^\d+$/.test(val)) {
-        return true;
+      let i = 0;
+      while (i < activeCols.length) {
+        const colIdx = activeCols[i];
+        const topVal = String(r14[colIdx] || "").trim();
+        const subVal = String(r15[colIdx] || "").trim();
+
+        if (topVal !== "" && subVal !== "") {
+          let span = 1;
+          while (i + span < activeCols.length) {
+            const nextIdx = activeCols[i + span];
+            if (String(r14[nextIdx] || "").trim() === "" && String(r15[nextIdx] || "").trim() !== "") {
+              span++;
+            } else break;
+          }
+
+          const thTop = document.createElement("th");
+          thTop.textContent = topVal;
+          thTop.colSpan = span;
+          trTop.appendChild(thTop);
+
+          for (let k = 0; k < span; k++) {
+            const thSub = document.createElement("th");
+            thSub.textContent = String(r15[activeCols[i + k]] || "").trim();
+            trSub.appendChild(thSub);
+          }
+          i += span;
+        } else {
+          const thSingle = document.createElement("th");
+          thSingle.textContent = topVal || subVal;
+          thSingle.rowSpan = 2;
+          if (i === 0) thSingle.className = "sticky-col-0";
+          if (i === 1) thSingle.className = "sticky-col-1";
+          trTop.appendChild(thSingle);
+          i++;
+        }
       }
-    }
-    return false;
-  }
 
-  function renderNilai(rows) {
-    const table = document.getElementById("tabelNilai");
-    const jumlahEl = document.getElementById("jumlahSiswa");
-    table.innerHTML = "";
-    if (!rows || rows.length < 3) {
-      jumlahEl.textContent = "Jumlah siswa: 0";
-      return;
-    }
+      thead.appendChild(trTop);
+      thead.appendChild(trSub);
+      table.appendChild(thead);
 
-    const r14 = rows[0];
-    const r15 = rows[1];
+      const tbody = document.createElement("tbody");
+      let nomorUrut = 1;
 
-    const studentRows = rows.slice(2).filter(punyaNamaSiswa);
+      studentRows.forEach(row => {
+        const tr = document.createElement("tr");
+        activeCols.forEach((cIdx, idx) => {
+          const td = document.createElement("td");
+          let val = row[cIdx] ?? "";
 
-    const activeCols = [];
-    for (let c = 0; c < r14.length; c++) {
-      const adaHeader = String(r14[c] || "").trim() !== "" || String(r15[c] || "").trim() !== "";
-      const adaIsi = studentRows.some(r => String(r[c] || "").trim() !== "");
-      if (adaHeader || adaIsi) activeCols.push(c);
-    }
+          if (idx === 0 && /^\d+$/.test(String(val).trim())) {
+            val = String(val).trim();
+          } else if (idx === 0 && String(val).trim() === "") {
+            val = nomorUrut;
+          }
 
-    const thead = document.createElement("thead");
-    const trTop = document.createElement("tr");
-    const trSub = document.createElement("tr");
+          td.textContent = val;
 
-    let i = 0;
-    while (i < activeCols.length) {
-      const colIdx = activeCols[i];
-      const topVal = String(r14[colIdx] || "").trim();
-      const subVal = String(r15[colIdx] || "").trim();
+          if (idx === 0) td.classList.add("sticky-col-0");
+          if (idx === 1) td.classList.add("sticky-col-1");
+          if (/[^\d\s.-]/.test(String(val).trim()) && idx <= 3) {
+            td.classList.add("nama");
+          }
 
-      if (topVal !== "" && subVal !== "") {
-        let span = 1;
-        while (i + span < activeCols.length) {
-          const nextIdx = activeCols[i + span];
-          if (String(r14[nextIdx] || "").trim() === "" && String(r15[nextIdx] || "").trim() !== "") {
-            span++;
-          } else break;
-        }
+          tr.appendChild(td);
+        });
 
-        const thTop = document.createElement("th");
-        thTop.textContent = topVal;
-        thTop.colSpan = span;
-        trTop.appendChild(thTop);
-
-        for (let k = 0; k < span; k++) {
-          const thSub = document.createElement("th");
-          thSub.textContent = String(r15[activeCols[i + k]] || "").trim();
-          trSub.appendChild(thSub);
-        }
-        i += span;
-      } else {
-        const thSingle = document.createElement("th");
-        thSingle.textContent = topVal || subVal;
-        thSingle.rowSpan = 2;
-        trTop.appendChild(thSingle);
-        i++;
-      }
-    }
-
-    thead.appendChild(trTop);
-    thead.appendChild(trSub);
-    table.appendChild(thead);
-
-    const tbody = document.createElement("tbody");
-    let nomorUrut = 1;
-
-    studentRows.forEach(row => {
-      const tr = document.createElement("tr");
-      activeCols.forEach((cIdx, idx) => {
-        const td = document.createElement("td");
-        let val = row[cIdx] ?? "";
-
-        if (idx === 0 && /^\d+$/.test(String(val).trim())) {
-          val = String(val).trim();
-        } else if (idx === 0 && String(val).trim() === "") {
-          val = nomorUrut;
-        }
-
-        td.textContent = val;
-
-        if (/[^\d\s.-]/.test(String(val).trim()) && idx <= 3) {
-          td.className = "nama";
-        }
-
-        tr.appendChild(td);
+        nomorUrut++;
+        tbody.appendChild(tr);
       });
 
-      nomorUrut++;
-      tbody.appendChild(tr);
+      table.appendChild(tbody);
+      jumlahEl.textContent = `Jumlah siswa: ${studentRows.length}`;
+    }
+
+    function filterSiswa() {
+      const q = document.getElementById("cari").value.toLowerCase().trim();
+      const trList = document.querySelectorAll("#tabelNilai tbody tr");
+      let tampil = 0;
+
+      trList.forEach(tr => {
+        const teksBaris = tr.textContent.toLowerCase();
+        const cocok = teksBaris.includes(q);
+        tr.style.display = cocok ? "" : "none";
+        if (cocok) tampil++;
+      });
+
+      document.getElementById("jumlahSiswa").textContent = q
+        ? `Menampilkan: ${tampil} dari ${trList.length} siswa`
+        : `Jumlah siswa: ${trList.length}`;
+    }
+
+    document.addEventListener("deviceready", () => {
+      if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
+        window.screen.orientation.lock("landscape").then(checkOrientation).catch(() => {});
+      }
+    }, false);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      checkOrientation();
+      muatData();
     });
-
-    table.appendChild(tbody);
-    jumlahEl.textContent = `Jumlah siswa: ${studentRows.length}`;
-  }
-
-  function filterSiswa() {
-    const q = document.getElementById("cari").value.toLowerCase().trim();
-    const trList = document.querySelectorAll("#tabelNilai tbody tr");
-    let tampil = 0;
-
-    trList.forEach(tr => {
-      const teksBaris = tr.textContent.toLowerCase();
-      const cocok = teksBaris.includes(q);
-      tr.style.display = cocok ? "" : "none";
-      if (cocok) tampil++;
-    });
-
-    document.getElementById("jumlahSiswa").textContent = q
-      ? `Menampilkan: ${tampil} dari ${trList.length} siswa`
-      : `Jumlah siswa: ${trList.length}`;
-  }
-
-  window.addEventListener("DOMContentLoaded", muatData);
-</script>
+  </script>
 </body>
 </html>
