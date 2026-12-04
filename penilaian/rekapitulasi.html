@@ -467,11 +467,14 @@
       }
     }
 
-    function updateFullscreenButtonLabel() {
-      const isFs = document.fullscreenElement || document.webkitFullscreenElement;
-      const label = document.getElementById("txtFullscreen");
-      if (label) label.textContent = isFs ? "" : "Layar Penuh";
-    }
+function updateFullscreenButtonLabel() {
+  const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const label = document.getElementById("txtFullscreen");
+  if (label) {
+    label.textContent = isFs ? "" : "Layar Penuh";
+    label.style.display = isFs ? "none" : "";
+  }
+}
 
     window.addEventListener("resize", checkOrientation);
     window.addEventListener("orientationchange", checkOrientation);
