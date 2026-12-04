@@ -470,7 +470,7 @@
     function updateFullscreenButtonLabel() {
       const isFs = document.fullscreenElement || document.webkitFullscreenElement;
       const label = document.getElementById("txtFullscreen");
-      if (label) label.textContent = isFs ? "Keluar Layar Penuh" : "Layar Penuh";
+      if (label) label.textContent = isFs ? "" : "Layar Penuh";
     }
 
     window.addEventListener("resize", checkOrientation);
