@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Nilai Kelas 7 - 12</title>
+  <style>
+    :root {
+      --primary: #0F5132;
+      --primary-light: #0CA458;
+      --accent: #D4AF37;
+      --bg: #f4f7f5;
+      --text: #1f2937;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+
+    .topbar {
+      background: white;
+      border-left: 5px solid var(--primary);
+      border-bottom: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .title { font-size: 1.15rem; font-weight: 700; color: var(--primary); margin: 0; }
+    .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    select, .search {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background: #fff;
+    }
+
+    .box {
+      background: white;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+    }
+    .kd-list {
+      font-size: 0.86rem;
+      color: #374151;
+      line-height: 1.5;
+    }
+    .kd-item { margin-top: 3px; }
+
+    .rekap-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .table-wrap { overflow-x: auto; max-height: 65vh; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { border: 1px solid var(--border); padding: 6px 9px; white-space: nowrap; }
+
+    .nilai-table thead th {
+      background: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .nilai-table thead tr:nth-child(2) th {
+      top: 31px;
+      background: #146c43;
+    }
+    .nilai-table tbody td { text-align: center; }
+    .nilai-table tbody td.nama { text-align: left; font-weight: 500; }
+    .nilai-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .nilai-table tbody tr:hover { background: #ecfdf5; }
+
+    .status { text-align: center; padding: 28px; color: #6b7280; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1 class="title">Rekap Nilai Akademik</h1>
+    <div class="filters">
+      <select id="kelas" onchange="gantiKelas()">
+        <option value="7">Kelas 7</option>
+        <option value="8">Kelas 8</option>
+        <option value="9">Kelas 9</option>
+        <option value="10">Kelas 10</option>
+        <option value="11">Kelas 11</option>
+        <option value="12">Kelas 12</option>
+      </select>
+
+      <select id="mapel" onchange="muatData()">
+        <option value="">Memuat sheet...</option>
+      </select>
+
+      <input type="text" id="cari" class="search" placeholder="Cari siswa..." oninput="filterSiswa()">
+    </div>
+  </div>
+
+  <div id="status" class="box status">Memuat data...</div>
+
+  <div id="konten" class="hidden">
+    <div class="box">
+      <div id="metaChips" class="meta-chips"></div>
+      <div id="kdList" class="kd-list"></div>
+    </div>
+
+    <div class="box">
+      <div class="rekap-bar">
+        <span id="jumlahSiswa">Jumlah siswa: 0</span>
+      </div>
+      <div class="table-wrap">
+        <table id="tabelNilai" class="nilai-table"></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const API_URL = "https://script.google.com/macros/s/AKfycbzYjrgM9u2Ysi-OEHu6xOY0o4zcvmjHTWwUqUUvjOaJFJKk2FWi9cs9ZCx1aLpcSGA8/exec";
+
+  function gantiKelas() {
+    // Kosongkan pilihan mapel saat ganti kelas agar otomatis mengambil sheet pertama dari file kelas baru
+    document.getElementById("mapel").value = "";
+    muatData();
+  }
+
+  function perbaruiDropdownSheet(sheets, mapelAktif) {
+    const selectMapel = document.getElementById("mapel");
+    if (!Array.isArray(sheets) || sheets.length === 0) return;
+
+    selectMapel.innerHTML = "";
+    sheets.forEach(namaSheet => {
+      const opt = document.createElement("option");
+      opt.value = namaSheet;
+      opt.textContent = namaSheet;
+      if (namaSheet === mapelAktif) {
+        opt.selected = true;
+      }
+      selectMapel.appendChild(opt);
+    });
+  }
+
+  async function muatData() {
+    const kelas = document.getElementById("kelas").value;
+    const mapelDipilih = document.getElementById("mapel").value;
+    const statusEl = document.getElementById("status");
+    const kontenEl = document.getElementById("konten");
+
+    document.getElementById("cari").value = "";
+    statusEl.textContent = `Memuat Kelas ${kelas}${mapelDipilih ? " - " + mapelDipilih : ""}...`;
+    statusEl.classList.remove("hidden");
+    kontenEl.classList.add("hidden");
+
+    try {
+      const params = new URLSearchParams({ kelas });
+      if (mapelDipilih) params.set("mapel", mapelDipilih);
+
+      const res = await fetch(`${API_URL}?${params.toString()}`);
+      const data = await res.json();
+
+      if (data.status !== "success") {
+        statusEl.textContent = "Gagal: " + data.message;
+        return;
+      }
+
+      perbaruiDropdownSheet(data.sheets, data.mapel);
+      renderInfoSimpel(data.info);
+      renderNilai(data.nilai);
+
+      statusEl.classList.add("hidden");
+      kontenEl.classList.remove("hidden");
+    } catch (err) {
+      statusEl.textContent = "Kesalahan koneksi: " + err.message;
+    }
+  }
+
+  function renderInfoSimpel(rows) {
+    const chipsEl = document.getElementById("metaChips");
+    const kdEl = document.getElementById("kdList");
+    chipsEl.innerHTML = "";
+    kdEl.innerHTML = "";
+    if (!rows) return;
+
+    const kds = [];
+    rows.forEach(r => {
+      const label = String(r[0] || "").trim();
+      const isi = String(r[2] || "").trim();
+      if (!label && !isi) return;
+      if (label.toLowerCase().includes("ringkasan")) return;
+
+      if (label.toUpperCase().startsWith("KD")) {
+        if (isi) kds.push(`<div class="kd-item"><strong>${label}:</strong> ${isi}</div>`);
+      } else if (isi) {
+        chipsEl.innerHTML += `<span class="chip"><strong>${label}:</strong> ${isi}</span>`;
+      }
+    });
+
+    kdEl.innerHTML = kds.length ? kds.join("") : "<em>Tidak ada KD yang diisi.</em>";
+  }
+
+  function punyaNamaSiswa(row) {
+    if (!Array.isArray(row)) return false;
+    for (let c = 0; c < Math.min(row.length, 5); c++) {
+      const val = String(row[c] || "").trim();
+      if (val !== "" && !/^\d+$/.test(val)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function renderNilai(rows) {
+    const table = document.getElementById("tabelNilai");
+    const jumlahEl = document.getElementById("jumlahSiswa");
+    table.innerHTML = "";
+    if (!rows || rows.length < 3) {
+      jumlahEl.textContent = "Jumlah siswa: 0";
+      return;
+    }
+
+    const r14 = rows[0];
+    const r15 = rows[1];
+
+    const studentRows = rows.slice(2).filter(punyaNamaSiswa);
+
+    const activeCols = [];
+    for (let c = 0; c < r14.length; c++) {
+      const adaHeader = String(r14[c] || "").trim() !== "" || String(r15[c] || "").trim() !== "";
+      const adaIsi = studentRows.some(r => String(r[c] || "").trim() !== "");
+      if (adaHeader || adaIsi) activeCols.push(c);
+    }
+
+    const thead = document.createElement("thead");
+    const trTop = document.createElement("tr");
+    const trSub = document.createElement("tr");
+
+    let i = 0;
+    while (i < activeCols.length) {
+      const colIdx = activeCols[i];
+      const topVal = String(r14[colIdx] || "").trim();
+      const subVal = String(r15[colIdx] || "").trim();
+
+      if (topVal !== "" && subVal !== "") {
+        let span = 1;
+        while (i + span < activeCols.length) {
+          const nextIdx = activeCols[i + span];
+          if (String(r14[nextIdx] || "").trim() === "" && String(r15[nextIdx] || "").trim() !== "") {
+            span++;
+          } else break;
+        }
+
+        const thTop = document.createElement("th");
+        thTop.textContent = topVal;
+        thTop.colSpan = span;
+        trTop.appendChild(thTop);
+
+        for (let k = 0; k < span; k++) {
+          const thSub = document.createElement("th");
+          thSub.textContent = String(r15[activeCols[i + k]] || "").trim();
+          trSub.appendChild(thSub);
+        }
+        i += span;
+      } else {
+        const thSingle = document.createElement("th");
+        thSingle.textContent = topVal || subVal;
+        thSingle.rowSpan = 2;
+        trTop.appendChild(thSingle);
+        i++;
+      }
+    }
+
+    thead.appendChild(trTop);
+    thead.appendChild(trSub);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    let nomorUrut = 1;
+
+    studentRows.forEach(row => {
+      const tr = document.createElement("tr");
+      activeCols.forEach((cIdx, idx) => {
+        const td = document.createElement("td");
+        let val = row[cIdx] ?? "";
+
+        if (idx === 0 && /^\d+$/.test(String(val).trim())) {
+          val = String(val).trim();
+        } else if (idx === 0 && String(val).trim() === "") {
+          val = nomorUrut;
+        }
+
+        td.textContent = val;
+
+        if (/[^\d\s.-]/.test(String(val).trim()) && idx <= 3) {
+          td.className = "nama";
+        }
+
+        tr.appendChild(td);
+      });
+
+      nomorUrut++;
+      tbody.appendChild(tr);
+    });
+
+    table.appendChild(tbody);
+    jumlahEl.textContent = `Jumlah siswa: ${studentRows.length}`;
+  }
+
+  function filterSiswa() {
+    const q = document.getElementById("cari").value.toLowerCase().trim();
+    const trList = document.querySelectorAll("#tabelNilai tbody tr");
+    let tampil = 0;
+
+    trList.forEach(tr => {
+      const teksBaris = tr.textContent.toLowerCase();
+      const cocok = teksBaris.includes(q);
+      tr.style.display = cocok ? "" : "none";
+      if (cocok) tampil++;
+    });
+
+    document.getElementById("jumlahSiswa").textContent = q
+      ? `Menampilkan: ${tampil} dari ${trList.length} siswa`
+      : `Jumlah siswa: ${trList.length}`;
+  }
+
+  window.addEventListener("DOMContentLoaded", muatData);
+</script>
+</body>
+</html>
